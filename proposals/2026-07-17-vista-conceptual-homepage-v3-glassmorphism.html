@@ -1,0 +1,555 @@
+<title>Davina Medical Care — Glassmorphism Concept v3 (per Contrato)</title>
+<style>
+  :root{
+    --maroon:#7B1F2A;
+    --maroon-deep:#4A1017;
+    --cream:#F6F1E3;
+    --cream-2:#EEE6D0;
+    --ink:#241F1D;
+    --sage:#3F6355;
+    --sage-deep:#233F35;
+    --blush:#C98B7B;
+    --slate:#57524A;
+    --white:#FFFEFC;
+    --line:#E3D9C3;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--ink); color:var(--ink);
+    font-family:-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .disp{font-family:'Century Gothic','Futura','Trebuchet MS',sans-serif; font-weight:700;}
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  button{font:inherit; cursor:pointer;}
+  ::selection{background:var(--maroon); color:var(--white);}
+  @media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+  /* ---- mesh backdrops (the surface glass refracts against) ---- */
+  .mesh{position:relative; background:var(--cream); overflow:hidden;}
+  .mesh::before{
+    content:""; position:absolute; inset:-10%; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 12% 15%, rgba(123,31,42,.30), transparent 42%),
+      radial-gradient(circle at 88% 10%, rgba(63,99,85,.26), transparent 46%),
+      radial-gradient(circle at 60% 92%, rgba(201,139,123,.28), transparent 48%);
+    filter:blur(30px);
+  }
+  .mesh.dark{background:var(--ink);}
+  .mesh.dark::before{
+    background:
+      radial-gradient(circle at 15% 20%, rgba(123,31,42,.55), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(63,99,85,.45), transparent 50%),
+      radial-gradient(circle at 50% 95%, rgba(201,139,123,.22), transparent 55%);
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .mesh::before{animation:drift 26s ease-in-out infinite alternate;}
+  }
+  @keyframes drift{ from{transform:translate(0,0) scale(1);} to{transform:translate(2%,-3%) scale(1.06);} }
+  .mesh > .wrap, .mesh > nav{position:relative; z-index:1;}
+
+  /* ---- glass surface (the signature material of this revision) ---- */
+  .glass{
+    background:linear-gradient(160deg, rgba(255,254,252,.6), rgba(255,254,252,.26));
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 24px 60px rgba(36,31,29,.16), inset 0 1px 0 rgba(255,255,255,.6);
+    border-radius:18px;
+  }
+  .glass.dark{
+    background:linear-gradient(160deg, rgba(255,254,252,.14), rgba(255,254,252,.04));
+    border-color:rgba(255,255,255,.16);
+    box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .glass.tint-maroon{background:linear-gradient(160deg, rgba(123,31,42,.28), rgba(123,31,42,.08)); border-color:rgba(123,31,42,.28);}
+  .glass.tint-sage{background:linear-gradient(160deg, rgba(63,99,85,.24), rgba(63,99,85,.07)); border-color:rgba(63,99,85,.28);}
+
+  /* ---- microinteraction: shimmer sweep on primary CTAs ---- */
+  .btn{position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800; letter-spacing:.01em; text-decoration:none; border-radius:24px; padding:12px 24px; border:1.5px solid transparent; transition:transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn::after{content:"";position:absolute; top:0; left:-130%; width:60%; height:100%; background:linear-gradient(115deg, transparent, rgba(255,255,255,.55), transparent); transform:skewX(-20deg); transition:left .55s ease;}
+  .btn:hover::after{left:130%;}
+  .btn-solid{background:var(--maroon); color:var(--white);}
+  .btn-solid:hover{box-shadow:0 10px 26px rgba(123,31,42,.4);}
+  .btn-white{background:var(--white); color:var(--maroon-deep);}
+  .btn-outline{border-color:rgba(255,255,255,.7); color:var(--white);}
+  .btn-outline.on-cream{border-color:var(--maroon); color:var(--maroon);}
+  .btn-ghost{border-color:var(--maroon); color:var(--maroon);}
+  .callbtn{display:none;}
+  @media (min-width:780px){.callbtn{display:inline-flex;}}
+
+  /* ---- ribbon ---- */
+  .ribbon{background:var(--ink); color:#D9CFB8; font-size:12.5px; text-align:center; padding:9px 16px; position:relative; z-index:5;}
+  .ribbon b{color:#E8B23A; font-weight:800;}
+
+  /* ---- nav (glass, sticky) ---- */
+  header.site{position:sticky; top:14px; z-index:40; margin:0 auto; max-width:1180px; padding:0 20px;}
+  header.site nav.glass{display:flex; align-items:center; justify-content:space-between; padding:12px 22px; margin-top:14px;}
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .mark{width:36px;height:36px;border-radius:9px;background:var(--maroon); flex:none; display:flex; align-items:center; justify-content:center; color:var(--cream); font-family:'Century Gothic',sans-serif; font-weight:800; font-size:17px; box-shadow:0 6px 14px rgba(123,31,42,.4);}
+  .brand .word{font-size:19px; color:var(--ink); font-weight:800; letter-spacing:-.01em;}
+  .brand .tag{font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--slate); display:block; margin-top:1px; font-weight:700;}
+  .navlinks{display:flex; gap:22px; font-size:13.5px; color:var(--ink); font-weight:600;}
+  .navlinks a{text-decoration:none; padding:6px 0; border-bottom:2px solid transparent; transition:border-color .2s ease, opacity .2s ease;}
+  .navlinks a:hover{border-bottom-color:var(--maroon);}
+  .navright{display:flex; align-items:center; gap:12px;}
+  .langtoggle{display:flex; border:1.5px solid var(--maroon); border-radius:20px; overflow:hidden; font-size:11.5px; font-weight:800;}
+  .langtoggle button{background:none; border:none; padding:6px 12px; color:var(--maroon); transition:background .2s ease, color .2s ease;}
+  .langtoggle button[aria-pressed="true"]{background:var(--maroon); color:var(--white);}
+  @media (max-width:920px){.navlinks{display:none;}}
+
+  /* ================= HERO ================= */
+  .hero{padding:60px 0 96px;}
+  .hero .grid{display:grid; grid-template-columns:1.3fr 1fr; gap:40px; align-items:center;}
+  @media (max-width:920px){ .hero .grid{grid-template-columns:1fr;} }
+  .hero-panel{padding:44px 40px;}
+  .eyebrow{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--maroon); font-weight:800; margin-bottom:16px;}
+  .hero h1{font-size:clamp(32px,4.4vw,50px); line-height:1.1; margin:0 0 18px; color:var(--ink); text-wrap:balance;}
+  .hero p.lead{font-size:16.5px; color:var(--slate); max-width:42ch; margin:0 0 26px;}
+  .hero .ctas{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:26px;}
+  .chips{display:flex; gap:10px; flex-wrap:wrap;}
+  .chip{font-size:11.5px; color:var(--ink); border-radius:20px; padding:7px 13px; display:flex; align-items:center; gap:6px; font-weight:700; background:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.7);}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--maroon);}
+  .hero-photo-wrap{position:relative;}
+  .hero-photo{aspect-ratio:4/5; border-radius:18px; background:linear-gradient(165deg,#E4D6C4,#8E7A61 65%,#54453A); display:flex; align-items:flex-end; padding:0; position:relative; overflow:hidden;}
+  .hero-photo .ph-label{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; font-size:12px; color:rgba(255,254,252,.85); font-weight:700;}
+  .float-badge{position:absolute; top:-16px; right:-18px; padding:14px 18px; text-align:center; border-radius:14px;}
+  .float-badge .n{font-size:22px; font-weight:800; line-height:1; color:var(--maroon-deep);}
+  .float-badge .l{font-size:10px; font-weight:700; color:var(--slate); margin-top:2px;}
+  .float-badge.b2{bottom:-14px; left:-18px; top:auto; right:auto;}
+
+  /* ---- trust bar ---- */
+  .trustbar{padding:26px 0;}
+  .trustbar .wrap{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .trustbar .item.glass{display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--ink); padding:14px 16px; font-weight:700;}
+  .trustbar .item svg{flex:none; color:var(--maroon);}
+  @media (max-width:880px){ .trustbar .wrap{grid-template-columns:1fr 1fr;} }
+
+  /* ---- plans ---- */
+  .planbar{padding:50px 0;}
+  .section-head{max-width:640px; margin:0 0 40px;}
+  .section-head.center{margin:0 auto 40px; text-align:center;}
+  .section-head .kicker{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--maroon); font-weight:800; margin-bottom:12px;}
+  .section-head h2{font-size:29px; color:var(--ink); margin:0 0 12px; text-wrap:balance;}
+  .section-head p{color:var(--slate); font-size:15px; margin:0; max-width:56ch;}
+  .section-head.center p{margin:0 auto;}
+  .plans{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
+  .plan-chip{border-radius:10px; padding:10px 16px; font-size:13px; font-weight:700; color:var(--maroon-deep);}
+
+  /* ================= sections ================= */
+  section{padding:76px 0;}
+
+  /* ---- services split ---- */
+  .split{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  @media (max-width:820px){.split{grid-template-columns:1fr;}}
+  .brandcol{padding:26px 24px;}
+  .brandcol .klabel{font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:var(--maroon); margin:0 0 6px;}
+  .brandcol.beauty .klabel{color:var(--sage-deep);}
+  .brandcol h3{font-size:21px; color:var(--ink); margin:0 0 18px;}
+  .svc-list{display:grid; gap:12px;}
+  .svc-row{display:grid; grid-template-columns:56px 1fr; gap:14px; align-items:center; padding:12px 14px; border-radius:12px; transition:transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; background:rgba(255,255,255,.4); border:1px solid rgba(255,255,255,.55);}
+  .svc-row:hover{transform:translateY(-3px) scale(1.01); box-shadow:0 14px 30px rgba(36,31,29,.14);}
+  .svc-thumb{width:56px;height:56px;border-radius:8px; flex:none;}
+  .svc-row h4{margin:0 0 2px; font-size:14.5px; color:var(--ink);}
+  .svc-row p{margin:0; font-size:12.5px; color:var(--slate);}
+  .textlink{font-size:13px; font-weight:800; text-decoration:none; color:var(--maroon); display:inline-flex; align-items:center; gap:6px; margin-top:16px;}
+  .brandcol.beauty .textlink{color:var(--sage-deep);}
+
+  /* ---- before / after ---- */
+  .ba-head{max-width:680px; margin:0 0 36px;}
+  .ba-grid{display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center;}
+  @media (max-width:860px){.ba-grid{grid-template-columns:1fr;}}
+  .ba-wrap{position:relative; aspect-ratio:4/3; border-radius:18px; overflow:hidden; user-select:none;}
+  .ba-layer{position:absolute; inset:0;}
+  .ba-after{background:linear-gradient(150deg,#E7C9C0,#B4664F 55%,#7B1F2A);}
+  .ba-before{background:linear-gradient(150deg,#C9C2B4,#8E8778 55%,#5A5548); clip-path:inset(0 50% 0 0);}
+  .ba-tag{position:absolute; top:14px; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--white); background:rgba(0,0,0,.3); padding:5px 11px; border-radius:20px;}
+  .ba-tag.left{left:14px;}
+  .ba-tag.right{right:14px;}
+  .ba-handle{position:absolute; top:0; bottom:0; left:50%; width:0; pointer-events:none;}
+  .ba-handle .line{position:absolute; top:0; bottom:0; left:0; width:2px; background:rgba(255,254,252,.9); transform:translateX(-1px);}
+  .ba-handle .knob{position:absolute; top:50%; left:0; width:38px; height:38px; border-radius:50%; background:var(--white); transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(0,0,0,.3); color:var(--maroon-deep);}
+  .ba-range{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize;}
+  .ba-caption{margin-top:14px; font-size:12px; color:var(--slate); text-align:center;}
+
+  /* ---- doctor ---- */
+  .doctor .grid{display:grid; grid-template-columns:270px 1fr; gap:44px; align-items:center; padding:44px;}
+  @media (max-width:760px){.doctor .grid{grid-template-columns:1fr; text-align:center;}}
+  .doc-photo{aspect-ratio:3/4; border-radius:16px; background:linear-gradient(165deg,#3F6355,#241F1D 70%); display:flex; align-items:center; justify-content:center; padding:16px; position:relative;}
+  .doc-photo .ph-label{font-size:10.5px; color:rgba(255,254,252,.75); font-weight:700; text-align:center;}
+  .doctor .kicker{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:#E8C77E; margin-bottom:12px; font-weight:800;}
+  .doctor h2{font-size:27px; color:var(--white); margin:0 0 6px;}
+  .doctor .sub{color:#CFC4A6; font-size:14px; margin:0 0 16px;}
+  .doctor blockquote{font-size:17px; font-style:italic; color:#EDE6D5; margin:0 0 18px; max-width:56ch; text-wrap:balance; font-family:Georgia,serif;}
+  .doctor .credlist{display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:#CFC4A6; margin-bottom:20px; font-weight:600;}
+  @media (max-width:760px){.doctor .credlist{justify-content:center;}}
+
+  /* ---- reviews ---- */
+  .reviews-grid{display:grid; grid-template-columns:2fr 1fr; gap:24px;}
+  @media (max-width:860px){.reviews-grid{grid-template-columns:1fr;}}
+  .cards3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:780px){.cards3{grid-template-columns:1fr;}}
+  .rcard{padding:22px; display:flex; flex-direction:column; gap:12px; transition:transform .25s cubic-bezier(.22,1,.36,1);}
+  .rcard:hover{transform:translateY(-4px);}
+  .stars{display:flex; gap:2px; color:var(--maroon); font-size:14px;}
+  .rcard p{font-size:13.5px; margin:0; color:var(--ink); flex:1; line-height:1.6;}
+  .rcard .who{font-size:12.5px; font-weight:800; color:var(--maroon);}
+  .qrbox{padding:24px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px;}
+  .qrbox .qr{width:100px;height:100px;background:var(--white); padding:8px; border-radius:8px;}
+  .qrbox h4{margin:0; font-size:14.5px; color:var(--ink);}
+  .qrbox p{font-size:12px; color:var(--slate); margin:0;}
+
+  /* ---- cta band ---- */
+  .ctaband{text-align:center; padding:88px 0;}
+  .ctaband .panel{padding:56px 44px; max-width:720px; margin:0 auto;}
+  .ctaband h2{font-size:27px; margin:0 0 12px; color:var(--white);}
+  .ctaband p{color:#CFC4A6; max-width:52ch; margin:0 auto 24px; font-size:14.5px;}
+  .ctaband .ctas{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+  .fineprint{font-size:11px; color:#9FA89C; margin-top:20px;}
+
+  /* ---- footer ---- */
+  footer{padding:56px 0 26px; font-size:13px; color:var(--slate);}
+  footer .cols.glass{display:grid; grid-template-columns:1.4fr 1fr 1fr 1.2fr; gap:32px; padding:40px; margin-bottom:20px;}
+  @media (max-width:860px){footer .cols.glass{grid-template-columns:1fr 1fr;}}
+  .flogo{display:flex; align-items:center; gap:10px; margin-bottom:12px;}
+  .flogo .mark{width:34px;height:34px;border-radius:8px;background:var(--maroon); display:flex; align-items:center; justify-content:center; color:var(--cream); font-weight:800; font-family:'Century Gothic',sans-serif;}
+  .flogo .word{font-weight:800; color:var(--ink); font-size:16px;}
+  .flogo .sub{font-size:9.5px; letter-spacing:.12em; color:var(--slate); text-transform:uppercase; font-weight:700;}
+  footer h5{color:var(--maroon); font-size:11.5px; letter-spacing:.05em; text-transform:uppercase; margin:0 0 12px; font-weight:800;}
+  footer ul{list-style:none; margin:0; padding:0;}
+  footer li{margin-bottom:8px;}
+  footer a{text-decoration:none;}
+  footer a:hover{color:var(--maroon);}
+  .mapbox{border-radius:10px; overflow:hidden;}
+  .mapbox .maparea{height:92px; position:relative; background:
+      linear-gradient(0deg, rgba(227,217,195,.9) 1px, transparent 1px) 0 0/16px 16px,
+      linear-gradient(90deg, rgba(227,217,195,.9) 1px, transparent 1px) 0 0/16px 16px,
+      rgba(255,255,255,.3);
+  }
+  .mapbox .maparea .pin{position:absolute; left:52%; top:46%; width:16px; height:16px; border-radius:50% 50% 50% 0; background:var(--maroon); transform:rotate(-45deg);}
+  .mapbox .mapfoot{display:flex; justify-content:space-between; align-items:center; padding:9px 12px; font-size:11px; font-weight:700;}
+  .bottom{padding-top:16px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--slate);}
+</style>
+
+<div class="ribbon">VISTA CONCEPTUAL v3 — reskin <b>glassmorphism</b> según especificación de contrato (Cláusula Segunda). No es el sitio en producción.</div>
+
+<div class="mesh dark">
+  <header class="site">
+    <nav class="glass">
+      <div class="brand">
+        <span class="mark disp" aria-hidden="true">D</span>
+        <div>
+          <span class="word">Davina</span>
+          <span class="tag">Medical Care · Beauty</span>
+        </div>
+      </div>
+      <div class="navlinks">
+        <a href="#servicios" class="i18n" data-es="Servicios" data-en="Services">Servicios</a>
+        <a href="#beauty" class="i18n" data-es="Beauty at Davina" data-en="Beauty at Davina">Beauty at Davina</a>
+        <a href="#antes-despues" class="i18n" data-es="Antes y Después" data-en="Before &amp; After">Antes y Después</a>
+        <a href="#doctora" class="i18n" data-es="Equipo" data-en="Team">Equipo</a>
+        <a href="#resenas" class="i18n" data-es="Reseñas" data-en="Reviews">Reseñas</a>
+        <a href="#contacto" class="i18n" data-es="Contacto" data-en="Contact">Contacto</a>
+      </div>
+      <div class="navright">
+        <div class="langtoggle" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn-ghost callbtn" href="tel:3052458787">(305) 245-8787</a>
+        <a class="btn btn-solid" href="#contacto"><span class="i18n" data-es="Agenda tu Cita" data-en="Book a Visit">Agenda tu Cita</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="grid">
+        <div class="hero-panel glass">
+          <div class="eyebrow i18n" data-es="LET US TAKE CARE OF YOU" data-en="LET US TAKE CARE OF YOU">LET US TAKE CARE OF YOU</div>
+          <h1 class="disp i18n" data-es="Schedule Your Appointment Today" data-en="Schedule Your Appointment Today">Schedule Your Appointment Today</h1>
+          <p class="lead i18n" data-es="Atención médica primaria y estética avanzada en un mismo lugar, en Homestead, FL — en español y en inglés." data-en="Primary medical care and advanced aesthetics under one roof, in Homestead, FL — in Spanish and in English.">Atención médica primaria y estética avanzada en un mismo lugar, en Homestead, FL — en español y en inglés.</p>
+          <div class="ctas">
+            <a class="btn btn-solid" href="#contacto"><span class="i18n" data-es="Agenda tu Cita" data-en="Book a Visit">Agenda tu Cita</span></a>
+            <a class="btn btn-outline on-cream" href="#contacto"><span class="i18n" data-es="Contact Us" data-en="Contact Us">Contact Us</span></a>
+          </div>
+          <div class="chips">
+            <span class="chip"><span class="dot"></span><span class="i18n" data-es="20+ años en Homestead" data-en="20+ years in Homestead">20+ años en Homestead</span></span>
+            <span class="chip"><span class="dot"></span><span class="i18n" data-es="Bilingüe ES · EN" data-en="Bilingual ES · EN">Bilingüe ES · EN</span></span>
+            <span class="chip"><span class="dot"></span><span class="i18n" data-es="Medicare y seguros privados" data-en="Medicare & private insurance">Medicare y seguros privados</span></span>
+          </div>
+        </div>
+        <div class="hero-photo-wrap">
+          <div class="float-badge glass">
+            <div class="n">5★</div>
+            <div class="l i18n" data-es="pacientes felices" data-en="happy patients">pacientes felices</div>
+          </div>
+          <div class="float-badge glass tint-sage b2">
+            <div class="n i18n" data-es="Citas en línea" data-en="Online booking">Citas en línea</div>
+            <div class="l i18n" data-es="próximamente" data-en="coming soon">próximamente</div>
+          </div>
+          <div class="hero-photo">
+            <span class="ph-label i18n" data-es="Foto real de consulta va aquí" data-en="Real exam-room photo goes here">Foto real de consulta va aquí</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mesh">
+  <div class="trustbar">
+    <div class="wrap">
+      <div class="item glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="i18n" data-es="20+ años sirviendo a Homestead" data-en="20+ years serving Homestead">20+ años sirviendo a Homestead</span></div>
+      <div class="item glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="i18n" data-es="Atención bilingüe ES · EN" data-en="Bilingual care ES · EN">Atención bilingüe ES · EN</span></div>
+      <div class="item glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M5 12h14M5 16h10"/></svg><span class="i18n" data-es="Medicare y la mayoría de seguros" data-en="Medicare & most major insurance">Medicare y la mayoría de seguros</span></div>
+      <div class="item glass"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg><span class="i18n" data-es="Una clínica, dos especialidades" data-en="One clinic, two specialties">Una clínica, dos especialidades</span></div>
+    </div>
+  </div>
+
+  <div class="planbar">
+    <div class="wrap">
+      <div class="section-head center">
+        <h2 class="disp" style="font-size:21px;">Trusted By</h2>
+      </div>
+      <div class="plans">
+        <span class="plan-chip glass">UnitedHealthcare</span>
+        <span class="plan-chip glass">Aetna / CVS Health</span>
+        <span class="plan-chip glass">Florida Blue</span>
+        <span class="plan-chip glass">Cigna</span>
+        <span class="plan-chip glass">Oscar</span>
+        <span class="plan-chip glass">Medicare</span>
+        <span class="plan-chip glass">AvMed</span>
+        <span class="plan-chip glass">Preferred Care Network</span>
+        <span class="plan-chip glass">Doctors HealthCare Plans</span>
+        <span class="plan-chip glass">Preferred Care Partners</span>
+        <span class="plan-chip glass">Ambetter</span>
+        <span class="plan-chip glass">Devoted Health Plans</span>
+        <span class="plan-chip glass">TRICARE</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="servicios">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker i18n" data-es="NUESTROS SERVICIOS" data-en="OUR SERVICES">NUESTROS SERVICIOS</div>
+        <h2 class="disp i18n" data-es="Dos especialidades. Una sola cita." data-en="Two specialties. One visit.">Dos especialidades. Una sola cita.</h2>
+        <p class="i18n" data-es="Separamos visualmente ambas marcas — para que sepas exactamente qué tipo de cuidado estás recibiendo." data-en="We've visually separated both brands — so you always know exactly what kind of care you're getting.">Separamos visualmente ambas marcas — para que sepas exactamente qué tipo de cuidado estás recibiendo.</p>
+      </div>
+      <div class="split">
+        <div class="brandcol glass tint-maroon">
+          <div class="klabel">DAVINA MEDICAL CARE</div>
+          <h3 class="i18n" data-es="Medicina familiar y preventiva" data-en="Family &amp; preventive medicine">Medicina familiar y preventiva</h3>
+          <div class="svc-list">
+            <div class="svc-row"><div class="svc-thumb" style="background:linear-gradient(150deg,#C9B79A,#7B1F2A);"></div><div><h4 class="i18n" data-es="Atención Primaria" data-en="Primary Care">Atención Primaria</h4><p class="i18n" data-es="Chequeos, prevención y seguimiento continuo." data-en="Checkups, prevention, and ongoing follow-up.">Chequeos, prevención y seguimiento continuo.</p></div></div>
+            <div class="svc-row"><div class="svc-thumb" style="background:linear-gradient(150deg,#B9C7BE,#4A1017);"></div><div><h4 class="i18n" data-es="Laboratorio Diagnóstico" data-en="Diagnostic Lab">Laboratorio Diagnóstico</h4><p class="i18n" data-es="Resultados confiables, en el mismo lugar." data-en="Reliable results, in-house.">Resultados confiables, en el mismo lugar.</p></div></div>
+            <div class="svc-row"><div class="svc-thumb" style="background:linear-gradient(150deg,#DCC7B0,#7B1F2A);"></div><div><h4 class="i18n" data-es="Salud de la Mujer" data-en="Women's Health">Salud de la Mujer</h4><p class="i18n" data-es="Cuidado personalizado en cada etapa." data-en="Personalized care at every stage.">Cuidado personalizado en cada etapa.</p></div></div>
+          </div>
+          <a class="textlink" href="#contacto"><span class="i18n" data-es="Ver todos los servicios médicos" data-en="See all medical services">Ver todos los servicios médicos</span> →</a>
+        </div>
+        <div class="brandcol beauty glass tint-sage" id="beauty">
+          <div class="klabel">BEAUTY AT DAVINA</div>
+          <h3 class="i18n" data-es="Estética, bienestar y longevidad" data-en="Aesthetics, wellness &amp; longevity">Estética, bienestar y longevidad</h3>
+          <div class="svc-list">
+            <div class="svc-row"><div class="svc-thumb" style="background:linear-gradient(150deg,#C9B7E0,#6D4C93);"></div><div><h4 class="i18n" data-es="Inyectables — Botox, Rellenos, Labios" data-en="Injectables — Botox, Fillers, Lips">Inyectables — Botox, Rellenos, Labios</h4><p class="i18n" data-es="Enhance Your Beauty" data-en="Enhance Your Beauty">Enhance Your Beauty</p></div></div>
+            <div class="svc-row"><div class="svc-thumb" style="background:linear-gradient(150deg,#EAD2B8,#C68A5E);"></div><div><h4 class="i18n" data-es="PRP &amp; Bienestar — IV, Pérdida de Peso" data-en="PRP &amp; Wellness — IV, Weight Loss">PRP &amp; Bienestar — IV, Pérdida de Peso</h4><p class="i18n" data-es="Rejuvenate Your Skin" data-en="Rejuvenate Your Skin">Rejuvenate Your Skin</p></div></div>
+            <div class="svc-row"><div class="svc-thumb" style="background:linear-gradient(150deg,#E7B9AE,#B4664F);"></div><div><h4 class="i18n" data-es="Cuidado Especializado" data-en="Specialized Care">Cuidado Especializado</h4><p class="i18n" data-es="Achieve A Smoother, Youthful Look" data-en="Achieve A Smoother, Youthful Look">Achieve A Smoother, Youthful Look</p></div></div>
+          </div>
+          <a class="textlink" href="#antes-despues"><span class="i18n" data-es="Ver resultados reales" data-en="See real results">Ver resultados reales</span> →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mesh dark">
+  <section id="antes-despues">
+    <div class="wrap">
+      <div class="ba-head section-head center">
+        <div class="kicker i18n" data-es="MÓDULO REQUERIDO POR CONTRATO" data-en="CONTRACT-REQUIRED MODULE" style="color:#E8C77E;">MÓDULO REQUERIDO POR CONTRATO</div>
+        <h2 class="disp i18n" data-es="Antes y Después" data-en="Before &amp; After" style="color:var(--white);">Antes y Después</h2>
+        <p class="i18n" data-es="Así funcionará la comparación interactiva — arrastra para ver el mecanismo. Las fotos reales se cargan en cuanto lleguen las autorizaciones firmadas del paciente." data-en="This is how the interactive comparison will work — drag to try the mechanism. Real photos load in once signed patient releases are in hand." style="color:#CFC4A6; max-width:60ch;">Así funcionará la comparación interactiva — arrastra para ver el mecanismo. Las fotos reales se cargan en cuanto lleguen las autorizaciones firmadas del paciente.</p>
+      </div>
+      <div class="ba-grid">
+        <div>
+          <div class="ba-wrap">
+            <div class="ba-layer ba-after"></div>
+            <div class="ba-layer ba-before" id="baBefore">
+              <span class="ba-tag left i18n" data-es="Antes" data-en="Before">Antes</span>
+            </div>
+            <span class="ba-tag right i18n" data-es="Después" data-en="After">Después</span>
+            <div class="ba-handle" id="baHandle"><div class="line"></div><div class="knob">↔</div></div>
+            <input class="ba-range" id="baRange" type="range" min="0" max="100" value="50" aria-label="Comparar antes y después">
+          </div>
+          <p class="ba-caption i18n" data-es="Espacio reservado — foto clínica real, con autorización firmada del paciente." data-en="Placeholder — real clinical photo, with signed patient release.">Espacio reservado — foto clínica real, con autorización firmada del paciente.</p>
+        </div>
+        <div class="glass dark" style="padding:32px;">
+          <h3 style="color:var(--white); margin:0 0 12px; font-size:19px;" class="i18n" data-es="Lo que hace falta para activarlo" data-en="What's needed to turn this on">Lo que hace falta para activarlo</h3>
+          <ul style="color:#CFC4A6; font-size:13.5px; padding-left:20px; margin:0;">
+            <li class="i18n" data-es="Autorización escrita del paciente para uso en marketing (por cada caso)" data-en="Written patient authorization for marketing use (per case)">Autorización escrita del paciente para uso en marketing (por cada caso)</li>
+            <li class="i18n" data-es="Fotos clínicas reales, mismo ángulo/luz antes y después" data-en="Real clinical photos, matching angle/lighting before and after">Fotos clínicas reales, mismo ángulo/luz antes y después</li>
+            <li class="i18n" data-es="Confirmación de qué tratamientos se pueden mostrar" data-en="Confirmation of which treatments are approved to display">Confirmación de qué tratamientos se pueden mostrar</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mesh">
+  <section class="doctor">
+    <div class="wrap glass dark doctor">
+      <div class="grid">
+        <div class="doc-photo">
+          <span class="ph-label i18n" data-es="Foto real de la Dra. Luisa va aquí" data-en="Real photo of Dr. Luisa goes here">Foto real de la Dra. Luisa va aquí</span>
+        </div>
+        <div>
+          <div class="kicker i18n" data-es="MÉDICO FUNDADORA" data-en="FOUNDING PHYSICIAN">MÉDICO FUNDADORA</div>
+          <h2 class="disp">Meet Dr. Luisa Lopez-Luciano</h2>
+          <p class="sub i18n" data-es="Meet our physicians and beauty specialists." data-en="Meet our physicians and beauty specialists.">Meet our physicians and beauty specialists.</p>
+          <blockquote class="i18n" data-es="“Llevo más de 20 años cuidando a las mismas familias de Homestead. Ahora quiero que encuentren esa misma confianza cuando nos buscan en línea.”" data-en="“I've spent over 20 years caring for the same Homestead families. Now I want them to find that same trust when they look for us online.”">“Llevo más de 20 años cuidando a las mismas familias de Homestead. Ahora quiero que encuentren esa misma confianza cuando nos buscan en línea.”</blockquote>
+          <div class="credlist">
+            <span class="i18n" data-es="+20 años de experiencia" data-en="20+ years of experience">+20 años de experiencia</span>
+            <span class="i18n" data-es="Medicina Familiar &amp; Preventiva" data-en="Family &amp; Preventive Medicine">Medicina Familiar &amp; Preventiva</span>
+            <span class="i18n" data-es="Habla Español &amp; Inglés" data-en="Speaks Spanish &amp; English">Habla Español &amp; Inglés</span>
+          </div>
+          <a class="btn btn-solid" href="#contacto"><span class="i18n" data-es="Learn More" data-en="Learn More">Learn More</span></a>
+          <p style="margin-top:18px; font-size:12px; color:#B9AE8C;" class="i18n" data-es="Página “Equipo” completa (NP + asistentes médicas) pendiente de fotos y bios." data-en="Full “Team” page (NP + medical assistants) pending photos and bios.">Página “Equipo” completa (NP + asistentes médicas) pendiente de fotos y bios.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resenas">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker i18n" data-es="PATIENT REVIEWS" data-en="PATIENT REVIEWS">PATIENT REVIEWS</div>
+        <h2 class="disp i18n" data-es="Reseñas reales, tal como llegaron" data-en="Real reviews, exactly as they came in">Reseñas reales, tal como llegaron</h2>
+        <p class="i18n" data-es="Las mismas reseñas de su perfil de Google — con un diseño que las hace justicia." data-en="The same reviews from your Google profile — presented in a way that does them justice.">Las mismas reseñas de su perfil de Google — con un diseño que las hace justicia.</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="cards3">
+          <div class="rcard glass">
+            <div class="stars">★★★★★</div>
+            <p>"Dr Lopez Luciano is the best. She truly cares for each one of her patients and makes you feel like family. I can not express how happy I am with her and her staff, they have always been here for me. I have referred countless patients to her who have all come back and told me how much they love the way they are treated in her facility."</p>
+            <div class="who">Ricardo</div>
+          </div>
+          <div class="rcard glass">
+            <div class="stars">★★★★★</div>
+            <p>"Dr Lopez Luciano has been my MD for over 20 years. I live in Kendall &amp; drive to Homestead just to see her. She is so caring, compassionate, clinical and treats every aspect of your being! She listens and takes the time with you… the staff are so polite &amp; helpful!"</p>
+            <div class="who">Rita</div>
+          </div>
+          <div class="rcard glass">
+            <div class="stars">★★★★★</div>
+            <p>"Dr. Luisa Lopez-Luciano is excellent. She takes the time to listen to her patients, is honest, straightforward and willing to put in the extra work to help her patients. Kassy was equally as competent and helpful. Highly recommend them!"</p>
+            <div class="who">Pedro</div>
+          </div>
+        </div>
+        <div class="qrbox glass tint-maroon">
+          <div class="qr" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="100%" height="100%">
+              <rect width="100" height="100" fill="#FFFEFC"/>
+              <g fill="#4A1017">
+                <rect x="6" y="6" width="24" height="24"/><rect x="70" y="6" width="24" height="24"/><rect x="6" y="70" width="24" height="24"/>
+                <rect x="14" y="14" width="8" height="8" fill="#FFFEFC"/><rect x="78" y="14" width="8" height="8" fill="#FFFEFC"/><rect x="14" y="78" width="8" height="8" fill="#FFFEFC"/>
+                <rect x="38" y="6" width="6" height="6"/><rect x="50" y="6" width="6" height="6"/><rect x="62" y="6" width="6" height="6"/>
+                <rect x="38" y="38" width="6" height="6"/><rect x="50" y="38" width="6" height="6"/><rect x="58" y="46" width="6" height="6"/><rect x="38" y="54" width="6" height="6"/><rect x="50" y="58" width="6" height="6"/><rect x="66" y="58" width="6" height="6"/>
+                <rect x="70" y="38" width="6" height="6"/><rect x="82" y="38" width="6" height="6"/><rect x="70" y="50" width="6" height="6"/><rect x="86" y="50" width="6" height="6"/>
+                <rect x="38" y="70" width="6" height="6"/><rect x="46" y="82" width="6" height="6"/><rect x="58" y="70" width="6" height="6"/><rect x="70" y="70" width="6" height="6"/><rect x="82" y="82" width="6" height="6"/><rect x="70" y="86" width="6" height="6"/>
+              </g>
+            </svg>
+          </div>
+          <h4 class="i18n" data-es="Ayúdanos a crecer" data-en="Help us grow">Ayúdanos a crecer</h4>
+          <p class="i18n" data-es="Escanea y déjanos tu reseña en Google — toma 30 segundos." data-en="Scan to leave us a Google review — takes 30 seconds.">Escanea y déjanos tu reseña en Google — toma 30 segundos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mesh dark">
+  <section class="ctaband" id="contacto">
+    <div class="wrap">
+      <div class="panel glass dark">
+        <h2 class="disp i18n" data-es="¿Le mostramos esto en producción?" data-en="Ready to see this in production?">¿Le mostramos esto en producción?</h2>
+        <p class="i18n" data-es="Esta es una reconstrucción conceptual de su sitio actual, ya con el tratamiento visual acordado en el contrato. El siguiente paso: confirmar dominio, plataforma de citas y activos, y avanzamos con Hito 1." data-en="This is a concept rebuild of your current site, now with the visual treatment agreed in the contract. Next: confirm domain, booking platform, and assets, and we move into Milestone 1.">Esta es una reconstrucción conceptual de su sitio actual, ya con el tratamiento visual acordado en el contrato. El siguiente paso: confirmar dominio, plataforma de citas y activos, y avanzamos con Hito 1.</p>
+        <div class="ctas">
+          <a class="btn btn-white" href="mailto:frontdesk@davinamedical.com"><span class="i18n" data-es="Hablemos de esta propuesta" data-en="Let's talk about this proposal">Hablemos de esta propuesta</span></a>
+          <a class="btn btn-outline" href="tel:3052458787">(305) 245-8787</a>
+        </div>
+        <div class="fineprint i18n" data-es="Vista conceptual de alta fidelidad — no refleja el sitio en producción." data-en="High-fidelity concept preview — does not reflect the live production site.">Vista conceptual de alta fidelidad — no refleja el sitio en producción.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="cols glass dark">
+        <div>
+          <div class="flogo">
+            <span class="mark">D</span>
+            <div><div class="word" style="color:var(--white);">Davina</div><div class="sub">MEDICAL CARE, P.A.</div></div>
+          </div>
+          <p style="max-width:30ch; color:#CFC4A6;">Primary medical care and advanced aesthetics in Homestead, FL.</p>
+        </div>
+        <div>
+          <h5>QUICK LINKS</h5>
+          <ul style="color:#CFC4A6;">
+            <li><a href="#" style="color:#CFC4A6;">Home</a></li>
+            <li><a href="#doctora" style="color:#CFC4A6;">About Us</a></li>
+            <li><a href="#servicios" style="color:#CFC4A6;">Servicios</a></li>
+            <li><a href="#beauty" style="color:#CFC4A6;">Beauty at Davina</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5>GET IN TOUCH</h5>
+          <ul style="color:#CFC4A6;">
+            <li><a href="mailto:frontdesk@davinamedical.com" style="color:#CFC4A6;">frontdesk@davinamedical.com</a></li>
+            <li><a href="tel:3052458787" style="color:#CFC4A6;">(305) 245-8787</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="mapbox glass">
+            <div class="maparea"><span class="pin"></span></div>
+            <div class="mapfoot"><span>Suite 316</span><a href="https://www.google.com/maps/search/925+NE+30th+Terrace+Ste+316+Homestead+FL+33033" target="_blank" rel="noopener noreferrer">Open in Maps ↗</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom" style="color:#9FA89C;">
+        <span>© 2026 Davina Medical Care, P.A.</span>
+        <span>Vista conceptual v3 preparada por Chai Vision</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var nodes = document.querySelectorAll('.i18n');
+  var buttons = document.querySelectorAll('.langtoggle button');
+  function setLang(lang){
+    nodes.forEach(function(n){ var v = n.getAttribute('data-' + lang); if (v !== null) n.innerHTML = v; });
+    buttons.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
+    document.documentElement.setAttribute('lang', lang);
+  }
+  buttons.forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+})();
+(function(){
+  var range = document.getElementById('baRange');
+  var before = document.getElementById('baBefore');
+  var handle = document.getElementById('baHandle');
+  if(!range) return;
+  function update(){
+    var v = range.value;
+    before.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
+    handle.style.left = v + '%';
+  }
+  range.addEventListener('input', update);
+  update();
+})();
+</script>
